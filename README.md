@@ -1,8 +1,7 @@
 # Lamin schema templates
+This repository provides reusable schema plans for setting up and managing LaminDB instances. Fork the repository, choose the plans that fit your use case, and combine them to get started. Continue building on your fork to adapt and maintain your schema as your data model evolves.
 
-Reusable schema plans for LaminDB. Fork this repository, select or combine recipes, and manage your own plans here.
-
-## Quickstart: apply a plan
+## Usage
 
 Install [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/), then clone your fork and enter its directory.
 
@@ -10,36 +9,35 @@ Install [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/), then
 just install
 source .venv/bin/activate
 lamin login
+```
+
+Replace `my/instance` below with an existing instance you can access.
+
+### Apply a plan
+
+Apply an individual plan directly to your instance:
+
+```sh
 lamin evolve apply -i my/instance plans/plan_experiments.py:experiments
 ```
 
-Replace `my/instance` with an existing instance you can access. The pinned schema engine requires plans to be committed and pushed before applying. This environment uses Python 3.14 and pinned public Lamin development revisions.
+### Compose recipes
 
-## Compose recipes for a CI job
-
-Compose one or more recipes and select the target instance:
+Combine one or more recipes into a configuration for your instance:
 
 ```sh
 just compose experiments minimal-lims --instance my/instance > my-recipe.yml
 ```
 
-Save generated configurations at the repository root: their plan paths are relative to that directory. Composition preserves recipe order and removes duplicate plan targets. Without `--instance`, it uses the placeholder `your-org/development`.
+Save generated configurations at the repository root: their plan paths are relative to that directory. Composition preserves recipe order and removes duplicate plan targets. Without `--instance`, it uses the placeholder `your-org/development`. Composing writes a configuration; it does not change the instance.
 
-An authenticated CI job can install the environment and apply the generated configuration:
+### Apply a recipe
 
-```sh
-just install
-just compose experiments minimal-lims --instance my/instance > my-recipe.yml
-uv run lamin evolve ci apply -c my-recipe.yml
-```
-
-With the environment activated, the last command is simply:
+Apply the plans in your generated configuration:
 
 ```sh
 lamin evolve ci apply -c my-recipe.yml
 ```
-
-`ci apply` applies changes without prompting. Configure access to the target instance in your CI environment. No GitHub Actions workflow is included in this repository.
 
 ## Plans and recipes
 
