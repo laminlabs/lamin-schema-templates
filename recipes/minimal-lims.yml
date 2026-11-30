@@ -1,0 +1,8 @@
+# Replace the example slug with your development instance before previewing.
+# Paths are relative to this configuration file.
+project_root: ..
+instances:
+  - slug: your-org/development
+    plans:
+      - ../plans/plan_experiments.py:experiments
+      - ../plans/plan_samples.py:samples
