@@ -1,69 +1,53 @@
 # Lamin schema templates
 
-This repository is being designed for teams that want to choose a starting schema and then manage it in their own Git repository. A **plan** declares objects such as the Samples sheet and its features. A **recipe** combines plans to answer a question, such as which samples and files belong to an experiment.
+Reusable schema plans for LaminDB. Fork this repository, select or combine recipes, and manage your own plans here.
 
-Minimal LIMS is runnable: two plans, a fictional sample import, queries, and isolated integration checks. Other recipes, hosted demos, and `check-import` remain designs. [Minimal LIMS recipe](recipes/minimal-lims.yml) · [Design summary](docs/design-summary.md) · [Build guide](docs/build-guide.md)
+## Quickstart: apply a plan
 
-## Try Minimal LIMS
-
-Install Git, [uv](https://docs.astral.sh/uv/), and [just](https://just.systems/). From this repository:
+Install [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/), then clone your fork and enter its directory.
 
 ```sh
 just install
-just demo minimal-lims
-just check minimal-lims
+source .venv/bin/activate
+lamin login
+lamin evolve apply -i my/instance plans/plan_experiments.py:experiments
 ```
 
-The environment uses Python 3.14 and pinned public development revisions of Lamin's native `evolve` API. `uv` can download the required Python version. Installation requires network access; the demo may also make anonymous Lamin Hub metadata requests. No customer instance or credentials are needed.
+Replace `my/instance` with an existing instance you can access. The pinned schema engine requires plans to be committed and pushed before applying. This environment uses Python 3.14 and pinned public Lamin development revisions.
 
-Commit and push changes before running the demo; it uses the published branch, including in customer forks.
+## Compose recipes for a CI job
 
-The demo creates its own SQLite instance, settings, storage, and a checkout of the current remote branch under `.local/demos/`. It applies the plans, imports fictional samples and a QC file, and prints their identifiers. It repeats the import to check identity stability and verifies that the resulting schema preview is empty. Logs are retained alongside the demo. See the [example](examples/minimal-lims/README.md).
-
-## Adopt the plans
+Compose one or more recipes and select the target instance:
 
 ```sh
-just compose minimal-lims > lamin_schemas.yml
+just compose experiments minimal-lims --instance my/instance > my-recipe.yml
 ```
 
-Edit the generated instance slug, review the plans, and commit them in your fork. Recipe manifests explicitly list prerequisites in dependency order; composition preserves that order and removes duplicate plan targets. It does not infer dependencies or resolve conflicting definitions.
+Save generated configurations at the repository root: their plan paths are relative to that directory. Composition preserves recipe order and removes duplicate plan targets. Without `--instance`, it uses the placeholder `your-org/development`.
 
-For an existing instance, `just preview your-org/development` invokes the native `lamin evolve ci plan` command using `lamin_schemas.yml`. Authentication and instance access must already be configured. Applying changes remains an explicit native Lamin operation after review.
+An authenticated CI job can install the environment and apply the generated configuration:
 
-There is no separately distributed Python library or custom schema CLI. `just` provides a few entry points over repository scripts and Lamin's native commands. Run `just` to list them. CI is manual-only (`workflow_dispatch`); pushes and pull requests do not trigger it. The workflow runs formatting, linting, and the isolated Minimal LIMS integration test, including rejection of a conflicting import without partial sample creation.
+```sh
+just install
+just compose experiments minimal-lims --instance my/instance > my-recipe.yml
+uv run lamin evolve ci apply -c my-recipe.yml
+```
 
-Instance schema locks belong in customer forks; none are shipped with these templates. Demo locks stay under ignored `.local/`. `uv.lock` is committed to reproduce the tooling environment.
+With the environment activated, the last command is simply:
 
-## Find a use case
+```sh
+lamin evolve ci apply -c my-recipe.yml
+```
 
-| I want to… | Start here |
-| --- | --- |
-| Find the samples and files from an experiment | [Minimal LIMS](docs/use-cases/minimal-lims.md) |
-| Trace a count matrix to its libraries and biological samples | [Bulk RNA-seq](docs/use-cases/bulk-rna-seq.md) |
-| Find a cell-by-gene dataset and trace its cells to their libraries | [Single-cell RNA-seq](docs/use-cases/single-cell-rna-seq.md) |
-| Find variant callsets for a sample and identify their reference assembly | [Genetics and variants](docs/use-cases/genetics-and-variants.md) |
-| Trace an image or segmentation mask to its tissue section | [Spatial imaging](docs/use-cases/spatial-imaging.md) |
-| Find which material lot produced a reported measurement | [Biologics](docs/use-cases/biologics.md) |
-| Find what a project promised and which files have been delivered | [Project management](docs/use-cases/project-management.md) |
-| Follow a partner relationship across contacts and meetings | [Collaborations and CRM](docs/use-cases/collaborations-and-crm.md) |
+`ci apply` applies changes without prompting. Configure access to the target instance in your CI environment. No GitHub Actions workflow is included in this repository.
 
-## How people would use the repository
+## Plans and recipes
 
-| If you are… | Follow this story |
-| --- | --- |
-| A scientist seeing a link for the first time | [Evaluate a recipe in the browser](docs/user-stories/scientist-evaluates.md) |
-| An engineer setting up a customer instance | [Choose a repository and deploy the first recipe](docs/user-stories/engineer-adopts.md) |
-| A data steward bringing the first sample sheet | [Try an import and resolve mismatched fields](docs/user-stories/steward-imports.md) |
-| A maintainer of an active customer fork | [Add Bulk RNA-seq to a live Minimal LIMS deployment](docs/user-stories/maintainer-extends.md) |
-| A contributor with a reusable idea from a fork | [Contribute a model and example upstream](docs/user-stories/contributor-shares.md) |
+- `plans/plan_experiments.py:experiments`: experiment identifiers, optional titles, and a typed experiment link.
+- `plans/plan_samples.py:samples`: sample identifiers, an experiment link, and an optional collection date; depends on the experiment plan.
+- `recipes/experiments.yml`: the experiment plan alone.
+- `recipes/minimal-lims.yml`: experiments and samples together.
 
-## How an AI agent could help
+To add a recipe, add a YAML configuration under `recipes/` following these examples. List prerequisites before dependent plans. Recipes are combined by listing their names in `just compose`; recipe files do not recursively include other recipes.
 
-| Give the agent a job | What you should get back |
-| --- | --- |
-| [Choose a recipe](docs/user-stories/agent-advises.md) | A selection with its dependencies, assumptions, and one question that could change the choice. |
-| [Map a spreadsheet](docs/user-stories/agent-maps.md) | A column mapping with uncertain matches called out and evidence from a synthetic trial import. |
-| [Author a schema change](docs/user-stories/agent-authors.md) | A reviewable change to the owning plan, an example, and results from testing both old and new records. |
-| [Review a release](docs/user-stories/agent-reviews.md) | A target-specific explanation of the diff and its consequences for existing data. |
-| [Answer a question using an installed recipe](docs/user-stories/agent-queries.md) | A result grounded in the customer's deployed schema, with record and artifact references. |
-
+`just` lists the available commands: `install` and `compose`. Schema operations use the native `lamin evolve` CLI. Applying plans creates instance-specific lock files; keep those in your customer fork. This template repository ships no instance locks; `uv.lock` pins the Python environment.

@@ -1,7 +1,7 @@
 [project]
 name = "lamin-schema-templates"
 version = "0.1.0"
-description = "Composable schema plans and examples for LaminDB"
+description = "Composable schema plans for LaminDB"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "lamindb-core==2.13a1",
@@ -9,7 +9,6 @@ dependencies = [
     "lamin-cli==1.23.0",
     "pandas>=2,<4",
     "pandera[pandas]>=0.24,<1",
-    "pyarrow",
     "pyyaml>=6",
 ]
 
