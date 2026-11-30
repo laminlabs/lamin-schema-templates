@@ -3,7 +3,7 @@ import pytest
 from scripts.compose import compose
 
 
-def test_composition_deduplicates_and_rebases():
+def test_composition_deduplicates_and_rebases() -> None:
     result = compose(["experiments", "minimal-lims"], instance="lab/dev")
     assert result == {
         "project_root": ".",
@@ -19,6 +19,6 @@ def test_composition_deduplicates_and_rebases():
     }
 
 
-def test_unknown_recipe():
+def test_unknown_recipe() -> None:
     with pytest.raises(ValueError, match="Unknown recipe"):
         compose(["../other"])
