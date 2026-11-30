@@ -1,5 +1,7 @@
 """Define samples belonging to one experiment and export a typed sample link."""
 
+from __future__ import annotations
+
 from datetime import date
 
 from lamindb_setup import evolve as se
@@ -21,15 +23,20 @@ def samples(
 ) -> None:
     import lamindb as ln
 
-    sample_id = se.Feature("sample_id", dtype=se.LaminDType(str), nullable=False)
-    collected_on = se.Feature("collected_on", dtype=se.LaminDType(date), nullable=True)
-    schema = se.Schema(
-        name="Sample registration",
-        features=[sample_id, experiment_plan.exports.experiment, collected_on],
-        index=sample_id,
-        optionals=[collected_on],
-    )
-    sheet = se.Sheet("Samples", schema=schema)
+    class Sample(se.SchemaModel):
+        schema_config = se.SchemaConfig(name="Sample registration", index="sample_id")
+
+        sample_id: se.Feature[str]
+        experiment: se.Feature[
+            se.CatDType[
+                ln.Record, se.RecordCat(type__uid=experiment_plan.exports.sheet.uid)
+            ]
+        ] = experiment_plan.exports.experiment
+        collected_on: se.Feature[date | None] | None
+
+    sheet = se.Sheet("Samples", schema=Sample.schema)
     exports.sample = se.Feature(
-        "sample", dtype=se.LaminDType(ln.Record, type__uid=sheet.uid), nullable=False
+        "sample",
+        dtype=se.get_dtype(se.CatDType[ln.Record, se.RecordCat(type__uid=sheet.uid)]),
+        nullable=False,
     )
