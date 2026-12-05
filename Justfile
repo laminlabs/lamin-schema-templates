@@ -10,3 +10,7 @@ install:
 [positional-arguments]
 compose +args:
     uv run --locked python -m scripts.compose "$@"
+
+# Destroy the recipe's plans on each configured instance.
+destroy-recipe recipe:
+    uv run --locked python -m scripts.destroy_recipe {{quote(join(invocation_directory(), recipe))}}

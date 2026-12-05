@@ -39,6 +39,14 @@ Apply the plans in your generated configuration:
 lamin evolve ci apply -c my-recipe.yml
 ```
 
+### Destroy a recipe
+
+Use the same recipe file you applied:
+
+```sh
+just destroy-recipe my-recipe.yml
+```
+
 ## Plans and recipes
 
 - `plans/plan_experiments.py:experiments`: experiment identifiers, optional titles, and a typed experiment link.
@@ -48,8 +56,6 @@ lamin evolve ci apply -c my-recipe.yml
 
 To add a recipe, add a YAML configuration under `recipes/` following these examples. List prerequisites before dependent plans. Recipes are combined by listing their names in `just compose`; recipe files do not recursively include other recipes.
 
-`just` lists the available commands: `install` and `compose`. Schema operations use the native `lamin evolve` CLI. Applying plans creates instance-specific lock files; keep those in your customer fork. This template repository ships no instance locks; `uv.lock` pins the Python environment.
-
 ## Test plans
 
 ```sh
@@ -58,4 +64,4 @@ uv run pytest tests/plans
 
 The test runs `lamin evolve validate --all-plans` on each `plans/**/plan_*.py` file and checks that it succeeds. Validation runs offline: no instance, credentials, pushed commits, or generated lock files are needed.
 
-Run `uv run pytest` for both plan validation and recipe composition tests.
+Run `uv run pytest` for plan validation and recipe command tests.
